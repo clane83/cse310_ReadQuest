@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Badges - ReadQuest</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body data-route="badges">
+    <div id="app">
+      <div class="app-shell">
+      <header id="topbarMount" class="topbar">
+        <button class="brand" onclick="go('home')" aria-label="ReadQuest home">
+          <span class="mark">RQ</span><span>ReadQuest</span>
+        </button>
+        <nav class="nav">
+          <button onclick="go('parentLogin')">Parent Login</button>
+          <button onclick="go('childLogin')">Child Login</button>
+          <button onclick="go('parentSignup')">Parent Signup</button>
+          <button onclick="go('adminLogin')">Admin</button>
+        </nav>
+      </header>
+        <main id="page" class="page">
+        <section class="panel"><h2>Badges Removed</h2><p class="muted">This app now focuses on reading practice and progress feedback.</p><div class="actions"><button class="primary" onclick="go('childDashboard')">Back to Dashboard</button></div></section>
+        </main>
+      </div>
+      <div id="modalRoot"></div>
+    </div>
+    <script src="/js/core.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/parent-dashboard.js"></script>
+    <script src="/js/parent-rewards.js"></script>
+    <script src="/js/child-dashboard.js"></script>
+    <script src="/js/book-reports.js"></script>
+    <script src="/js/reading-quiz.js"></script>
+    <script src="/js/rewards-admin.js"></script>
+    <script src="/js/boot.js"></script>
+  </body>
+</html>

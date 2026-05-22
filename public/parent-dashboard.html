@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Parent Dashboard - ReadQuest</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body data-route="parentDashboard">
+    <div id="app">
+      <div class="app-shell">
+      <header id="topbarMount" class="topbar">
+        <button class="brand" onclick="go('home')" aria-label="ReadQuest home">
+          <span class="mark">RQ</span><span>ReadQuest</span>
+        </button>
+        <nav class="nav">
+          <button onclick="go('parentLogin')">Parent Login</button>
+          <button onclick="go('childLogin')">Child Login</button>
+          <button onclick="go('parentSignup')">Parent Signup</button>
+          <button onclick="go('adminLogin')">Admin</button>
+        </nav>
+      </header>
+        <main id="page" class="page">
+        <section class="panel">
+          <h2>Welcome</h2>
+          <p class="muted">Manage child accounts, reset passwords, view progress, and guide reading practice from one parent space.</p>
+          <div class="actions"><button class="primary" onclick="go('createChild')">Create Child Account</button><button class="danger" onclick="deleteParentAccount()">Delete Parent Account</button></div>
+        </section>
+        <section class="grid" style="margin-top:1rem"><div class="card"><h3>Loading child accounts</h3><p class="muted">Reading progress will appear here.</p></div></section>
+        </main>
+      </div>
+      <div id="modalRoot"></div>
+    </div>
+    <script src="/js/core.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/parent-dashboard.js"></script>
+    <script src="/js/parent-rewards.js"></script>
+    <script src="/js/child-dashboard.js"></script>
+    <script src="/js/book-reports.js"></script>
+    <script src="/js/reading-quiz.js"></script>
+    <script src="/js/rewards-admin.js"></script>
+    <script src="/js/boot.js"></script>
+  </body>
+</html>

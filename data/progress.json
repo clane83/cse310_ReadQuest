@@ -1,0 +1,28 @@
+{
+  "reading_sessions": [],
+  "quiz_attempts": [],
+  "parent_controls": [
+    {
+      "id": 1,
+      "parent_id": 1,
+      "student_id": 1,
+      "daily_goal": 1,
+      "weekly_goal": 5,
+      "allowed_topics": [
+        "Animals",
+        "Space",
+        "Sports",
+        "Science",
+        "History",
+        "Adventure",
+        "Nature",
+        "Mystery"
+      ],
+      "hints_allowed": true,
+      "auto_level_up_allowed": true,
+      "created_at": "2026-05-22T03:14:05.276Z",
+      "updated_at": "2026-05-22T03:14:05.276Z"
+    }
+  ],
+  "book_reports": []
+}

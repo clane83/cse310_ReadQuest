@@ -1,0 +1,32 @@
+{
+  "parents": [
+    {
+      "id": 1,
+      "name": "email@testing.com",
+      "email": "email@testing.com",
+      "password_hash": "pbkdf2$eadc4dc1bcaa034e6f268d7ecdad3ed3$fcf7df5cec47560c3ff0e4a22c9ac442b0953d953ac6c8f012f0c861e5a3d503",
+      "created_at": "2026-05-22T03:13:03.593Z"
+    }
+  ],
+  "students": [
+    {
+      "id": 1,
+      "parent_id": 1,
+      "name": "Bob",
+      "username": "awesomekid",
+      "password_hash": "pbkdf2$6196ace889731d6fe1b3de9d252f4293$3f91b68c890b2bbcd259153379fc4a2b128a89283a649293071dd253e45dc64d",
+      "grade_level": 5,
+      "reading_level": 6,
+      "created_at": "2026-05-22T03:14:05.276Z"
+    }
+  ],
+  "admins": [
+    {
+      "id": 1,
+      "name": "ReadQuest Admin",
+      "email": "admin@readquest.local",
+      "password_hash": "pbkdf2$198c32d8104f6723efd3695a8c041ef8$a3ea0335618b1eb1b28b7d1b7c2b86c2934874c02f2525687d0ade540a4c8c92",
+      "created_at": "2026-05-22T03:09:29.469Z"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Reading Passage - ReadQuest</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body data-route="readingPassage">
+    <div id="app">
+      <div class="app-shell">
+      <header id="topbarMount" class="topbar">
+        <button class="brand" onclick="go('home')" aria-label="ReadQuest home">
+          <span class="mark">RQ</span><span>ReadQuest</span>
+        </button>
+        <nav class="nav">
+          <button onclick="go('parentLogin')">Parent Login</button>
+          <button onclick="go('childLogin')">Child Login</button>
+          <button onclick="go('parentSignup')">Parent Signup</button>
+          <button onclick="go('adminLogin')">Admin</button>
+        </nav>
+      </header>
+        <main id="page" class="page">
+        <section class="two"><article class="panel"><h2>Reading Passage</h2><div class="toolbar"><button class="mini" onclick="highlightNext()">Highlight sentence</button><button class="mini" onclick="toggleSlow()">Read it slower</button><button class="mini" onclick="explainParagraph()">Explain paragraph</button></div><div class="passage" onclick="defineWord(event)"><span class="active-sentence">Your generated passage will appear here.</span></div></article><aside class="panel"><h2>Reading Tools</h2><p class="muted">Tap a word in the story for a kid-friendly definition.</p><p id="toolOutput" class="notice">Ready when you are.</p><button class="primary" onclick="go('quiz')">Start Quiz</button><button class="ghost" onclick="cancelQuest('chooseTopic')">Choose Different Topic</button><button class="ghost" onclick="cancelQuest('chooseLevel')">Choose Different Level</button></aside></section>
+        </main>
+      </div>
+      <div id="modalRoot"></div>
+    </div>
+    <script src="/js/core.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/parent-dashboard.js"></script>
+    <script src="/js/parent-rewards.js"></script>
+    <script src="/js/child-dashboard.js"></script>
+    <script src="/js/book-reports.js"></script>
+    <script src="/js/reading-quiz.js"></script>
+    <script src="/js/rewards-admin.js"></script>
+    <script src="/js/boot.js"></script>
+  </body>
+</html>

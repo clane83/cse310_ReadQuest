@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Create Child - ReadQuest</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body data-route="createChild">
+    <div id="app">
+      <div class="app-shell">
+      <header id="topbarMount" class="topbar">
+        <button class="brand" onclick="go('home')" aria-label="ReadQuest home">
+          <span class="mark">RQ</span><span>ReadQuest</span>
+        </button>
+        <nav class="nav">
+          <button onclick="go('parentLogin')">Parent Login</button>
+          <button onclick="go('childLogin')">Child Login</button>
+          <button onclick="go('parentSignup')">Parent Signup</button>
+          <button onclick="go('adminLogin')">Admin</button>
+        </nav>
+      </header>
+        <main id="page" class="page">
+        <form class="form" onsubmit="submitChild(event)">
+          <h2>Create Child Account</h2>
+          <label class="field">Child name<input id="childName" /></label>
+          <label class="field">Username<input id="childUsername" /></label>
+          <label class="field">Password<input id="childPassword" type="password" autocomplete="new-password" /></label>
+          <label class="field">Confirm password<input id="childPasswordConfirm" type="password" autocomplete="new-password" /></label>
+          <label class="field">Grade level<input id="gradeLevel" type="number" min="1" max="12" value="3" /></label>
+          <label class="field">Reading level<select id="readingLevel"><option value="3">Level 3: Grade 3</option></select></label>
+          <button class="primary" type="submit">Create Account</button><p id="formError" class="error"></p>
+        </form>
+        </main>
+      </div>
+      <div id="modalRoot"></div>
+    </div>
+    <script src="/js/core.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/parent-dashboard.js"></script>
+    <script src="/js/parent-rewards.js"></script>
+    <script src="/js/child-dashboard.js"></script>
+    <script src="/js/book-reports.js"></script>
+    <script src="/js/reading-quiz.js"></script>
+    <script src="/js/rewards-admin.js"></script>
+    <script src="/js/boot.js"></script>
+  </body>
+</html>

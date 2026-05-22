@@ -1,0 +1,20 @@
+{
+  "name": "readquest",
+  "version": "1.0.0",
+  "description": "ReadQuest reading comprehension web app MVP",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "reading",
+    "education",
+    "openai"
+  ],
+  "author": "",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  }
+}

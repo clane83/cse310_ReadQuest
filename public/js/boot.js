@@ -1,0 +1,2 @@
+// ReadQuest boot bundle.
+boot();

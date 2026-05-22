@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Book Chapter Quiz - ReadQuest</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body data-route="bookChapter">
+    <div id="app">
+      <div class="app-shell">
+      <header id="topbarMount" class="topbar">
+        <button class="brand" onclick="go('home')" aria-label="ReadQuest home">
+          <span class="mark">RQ</span><span>ReadQuest</span>
+        </button>
+        <nav class="nav">
+          <button onclick="go('parentLogin')">Parent Login</button>
+          <button onclick="go('childLogin')">Child Login</button>
+          <button onclick="go('parentSignup')">Parent Signup</button>
+          <button onclick="go('adminLogin')">Admin</button>
+        </nav>
+      </header>
+        <main id="page" class="page">
+        <form class="form" onsubmit="startBookChapter(event)"><h2>Book Chapter Quiz</h2><p class="muted">Read your own book, choose the chapter, then ReadQuest will create a quiz about that chapter. Add notes so the quiz can stay accurate.</p><label class="field">Book title<input id="bookTitle" placeholder="Charlotte's Web" /></label><label class="field">Chapter<input id="bookChapterValue" placeholder="5 or The Miracle" /></label><label class="field">Chapter notes or key events<textarea id="chapterNotes" rows="5" placeholder="Example: Omri discovers..., Patrick notices..., the cupboard..."></textarea></label><p class="notice">Reading level: Level 2. Your parent can change this from the parent portal.</p><button class="primary" type="submit">Create Chapter Quiz</button><p id="formError" class="error"></p></form>
+        </main>
+      </div>
+      <div id="modalRoot"></div>
+    </div>
+    <script src="/js/core.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/parent-dashboard.js"></script>
+    <script src="/js/parent-rewards.js"></script>
+    <script src="/js/child-dashboard.js"></script>
+    <script src="/js/book-reports.js"></script>
+    <script src="/js/reading-quiz.js"></script>
+    <script src="/js/rewards-admin.js"></script>
+    <script src="/js/boot.js"></script>
+  </body>
+</html>
