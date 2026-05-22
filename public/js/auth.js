@@ -27,16 +27,14 @@ function authForm(type) {
   const routeByType = {
     signup: "parentSignup",
     parent: "parentLogin",
-    child: "childLogin",
-    admin: "adminLogin"
+    child: "childLogin"
   };
   if (document.body.dataset.route === routeByType[type] && document.querySelector("#page form")) {
     renderTopbar();
     return;
   }
   const isSignup = type === "signup";
-  const isAdmin = type === "admin";
-  const title = isSignup ? "Parent Signup" : isAdmin ? "Admin Login" : type === "child" ? "Child Login" : "Parent Login";
+  const title = isSignup ? "Parent Signup" : type === "child" ? "Child Login" : "Parent Login";
   const fields = isSignup
     ? `
       <label class="field">Name<input id="name" autocomplete="name" /></label>
@@ -53,13 +51,13 @@ function authForm(type) {
       <label class="field">Username<input id="username" autocomplete="username" /></label>
       <label class="field">Password<input id="password" type="password" autocomplete="current-password" /></label>`
       : `
-      <label class="field">Email<input id="email" type="email" autocomplete="email" value="${isAdmin ? "admin@readquest.local" : ""}" /></label>
-      <label class="field">Password<input id="password" type="password" autocomplete="current-password" value="${isAdmin ? "admin123" : ""}" /></label>`;
+      <label class="field">Email<input id="email" type="email" autocomplete="email" /></label>
+      <label class="field">Password<input id="password" type="password" autocomplete="current-password" /></label>`;
 
   setView(`
     <form class="form" onsubmit="submitAuth(event, '${type}')">
       <h2>${title}</h2>
-      <p class="muted">${isAdmin ? "Demo admin: admin@readquest.local / admin123" : "Parent accounts control child accounts and reading settings. Child accounts never need email."}</p>
+      <p class="muted">Parent accounts control child accounts and reading settings. Child accounts never need email.</p>
       ${fields}
       <button class="primary" type="submit">${title}</button>
       <p id="formError" class="error"></p>
@@ -70,7 +68,6 @@ function authForm(type) {
 const parentSignup = () => authForm("signup");
 const parentLogin = () => authForm("parent");
 const childLogin = () => authForm("child");
-const adminLogin = () => authForm("admin");
 
 async function submitAuth(event, type) {
   event.preventDefault();
@@ -89,10 +86,10 @@ async function submitAuth(event, type) {
       : type === "child"
         ? { username: value("username"), password: value("password") }
         : { email: value("email"), password: value("password") };
-    const path = type === "signup" ? "/api/parent/signup" : type === "child" ? "/api/child/login" : type === "admin" ? "/api/admin/login" : "/api/parent/login";
+    const path = type === "signup" ? "/api/parent/signup" : type === "child" ? "/api/child/login" : "/api/parent/login";
     await api(path, { method: "POST", body });
     state.me = await api("/api/me");
-    go(state.me.role === "parent" ? "parentDashboard" : state.me.role === "child" ? "childDashboard" : "adminDashboard");
+    go(state.me.role === "parent" ? "parentDashboard" : "childDashboard");
   } catch (err) {
     error.textContent = err.message;
   }
