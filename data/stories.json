@@ -873,6 +873,87 @@
       ],
       "approval_status": "Approved",
       "created_at": "2026-05-22T04:49:38.524Z"
+    },
+    {
+      "id": 11,
+      "title": "The Moon Garden 0e0800",
+      "topic": "Space",
+      "reading_level": 6,
+      "passage_text": "Leo floated into the moon base greenhouse and noticed the moon beans drooping in their silver trays. Near the door, 8 silver warning lights blinked beside the plant monitor. Outside the glass dome, Earth looked like a blue marble. Inside, every plant mattered because fresh food was hard to grow in space. Leo observed the leaves and saw that only the plants far from the window were weak.\n\nA few minutes passed before Leo tried the plan. The sounds around a moon base greenhouse seemed louder now: footsteps, soft voices, and small movements near drooping moon beans. Leo waited until the right moment, then began to adjust the light panels without rushing.\n\nThe first try did not work perfectly. the supply ship crew shifted nearby, and everyone had to pause. Leo checked drooping moon beans again, noticed one detail that had been missed, and changed the plan just enough to keep going.\n\nBy the time the light began to fade, every step mattered. Leo kept attention on the weak moon bean plants, while the others watched for anything that might change. The group moved carefully, one step at a time, until the next part of the path was clear.\n\nLeo also had to decide which clue mattered most. One clue pointed toward earth shining outside the glass dome, but another connected more directly to the plants stand tall before the supply ship arrives. That difference helped the group avoid a simple but misleading answer.\n\nHe adjusted the light panels so each tray received a gentle glow. By evening, the leaves lifted toward the lamps. When the supply ship arrived, the astronauts cheered at the tiny green garden.",
+      "questions_json": [
+        {
+          "id": 1,
+          "type": "main_idea",
+          "question": "What is the main idea of the passage?",
+          "options": [
+            "Leo responds to the weak moon bean plants in a moon base greenhouse.",
+            "Earth shining outside the glass dome is the most important event in the story.",
+            "Leo ignores drooping moon beans and leaves a moon base greenhouse.",
+            "the supply ship crew solves the problem before Leo arrives."
+          ],
+          "answerIndex": 0,
+          "hint": "Think about what the whole story is mostly about.",
+          "explanation": "The passage focuses on what Leo does in a moon base greenhouse."
+        },
+        {
+          "id": 2,
+          "type": "vocabulary",
+          "question": "What does the word 'observe' mean?",
+          "options": [
+            "To rush past a moon base greenhouse",
+            "To move drooping moon beans away",
+            "To forget details about a moon base greenhouse",
+            "To watch closely"
+          ],
+          "answerIndex": 3,
+          "hint": "Look for the answer that means paying close attention.",
+          "explanation": "'Observe' means to watch or notice something carefully."
+        },
+        {
+          "id": 3,
+          "type": "inference",
+          "question": "How does Leo probably feel at the end?",
+          "options": [
+            "Worried that the weak moon bean plants is still unsolved",
+            "Bored by a moon base greenhouse",
+            "Proud and hopeful",
+            "Upset with the supply ship crew"
+          ],
+          "answerIndex": 2,
+          "hint": "Use clues from the final paragraph.",
+          "explanation": "Leo helps solve the problem, so proud and hopeful fits best."
+        },
+        {
+          "id": 4,
+          "type": "sequencing",
+          "question": "What happens first in the story?",
+          "options": [
+            "The plants stand tall before the supply ship arrives",
+            "Leo asks the supply ship crew to solve everything.",
+            "adjusts the light panels",
+            "Leo notices drooping moon beans near a moon base greenhouse."
+          ],
+          "answerIndex": 3,
+          "hint": "Look back at the beginning of the story.",
+          "explanation": "The story begins when Leo notices drooping moon beans near a moon base greenhouse."
+        },
+        {
+          "id": 5,
+          "type": "cause_effect",
+          "question": "Why does Leo adjust the light panels?",
+          "options": [
+            "To leave a moon base greenhouse as quickly as possible.",
+            "To prove the supply ship crew caused the problem.",
+            "To help with the weak moon bean plants.",
+            "To make drooping moon beans harder to see."
+          ],
+          "answerIndex": 2,
+          "hint": "Think about the problem the character is trying to fix.",
+          "explanation": "Leo's action helps solve the story problem."
+        }
+      ],
+      "approval_status": "Approved",
+      "created_at": "2026-05-26T00:16:04.601Z"
     }
   ],
   "topics": [

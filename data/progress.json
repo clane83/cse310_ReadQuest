@@ -218,6 +218,65 @@
       ],
       "open_responses": [],
       "created_at": "2026-05-22T04:49:47.459Z"
+    },
+    {
+      "id": 4,
+      "student_id": 1,
+      "passage_id": 11,
+      "topic": "Space",
+      "reading_level": 6,
+      "score": 40,
+      "total_questions": 5,
+      "scorable_questions": 5,
+      "earned_points": 2,
+      "skill_results": [
+        {
+          "type": "main_idea",
+          "correct": true,
+          "accuracy": 100,
+          "credit": 1
+        },
+        {
+          "type": "vocabulary",
+          "correct": false,
+          "accuracy": 0,
+          "credit": 0
+        },
+        {
+          "type": "inference",
+          "correct": false,
+          "accuracy": 0,
+          "credit": 0
+        },
+        {
+          "type": "sequencing",
+          "correct": false,
+          "accuracy": 0,
+          "credit": 0
+        },
+        {
+          "type": "cause_effect",
+          "correct": true,
+          "accuracy": 100,
+          "credit": 1
+        }
+      ],
+      "answers": [
+        0,
+        1,
+        3,
+        1,
+        2
+      ],
+      "attempts": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "open_responses": [],
+      "created_at": "2026-05-26T00:16:13.134Z"
     }
   ],
   "quiz_attempts": [],
