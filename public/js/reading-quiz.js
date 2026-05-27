@@ -2,7 +2,6 @@
 function readingPassage() {
   if (!state.passage) return go("chooseLevel");
   const sentences = state.passage.passageText.split(/(?<=[.!?])\s+/);
-  const isBook = state.questMode === "book";
   setView(`
     <section class="two">
       <article class="panel">
@@ -18,11 +17,11 @@ function readingPassage() {
         </div>
       </article>
       <aside class="panel">
-        <h2>${isBook ? "Chapter Tools" : "Reading Tools"}</h2>
-        <p class="muted">${isBook ? "Read the chapter in your book first, then start the quiz." : "Tap a word in the story for a kid-friendly definition."}</p>
+        <h2>Reading Tools</h2>
+        <p class="muted">Tap a word in the story for a kid-friendly definition.</p>
         <p id="toolOutput" class="notice">Ready when you are.</p>
         <button class="primary" onclick="go('quiz')">Start Quiz</button>
-        <button class="ghost" onclick="cancelQuest('${isBook ? "bookChapter" : "chooseTopic"}')">${isBook ? "Choose Different Book" : "Choose Different Topic"}</button>
+        <button class="ghost" onclick="cancelQuest('chooseTopic')">Choose Different Topic</button>
         <button class="ghost" onclick="cancelQuest('chooseLevel')">Choose Different Level</button>
       </aside>
     </section>
@@ -36,7 +35,7 @@ function cancelQuest(route) {
   state.attempts = [];
   state.results = null;
   state.activeSentence = 0;
-  state.questMode = route === "bookChapter" ? "book" : "topic";
+  state.questMode = "topic";
   go(route);
 }
 
@@ -87,18 +86,17 @@ function tool(text) {
 
 function quiz() {
   if (!state.passage) return go("chooseLevel");
-  const isBook = state.questMode === "book";
   setView(`
     <section class="panel">
       <h2>Quiz</h2>
-      <p class="muted">Answer each question to check your understanding. Written answers can earn partial credit.</p>
+      <p class="muted">Answer each multiple-choice question to check your understanding.</p>
       <div class="choice-list">
         ${state.passage.questions.map((q, index) => questionView(q, index)).join("")}
       </div>
       <div class="actions">
         <button class="secondary" onclick="showHint()">Give me a hint</button>
         <button class="secondary" onclick="saveQuizProgress()">Save Progress</button>
-        <button class="ghost" onclick="cancelQuest('${isBook ? "bookChapter" : "chooseTopic"}')">${isBook ? "Choose Different Book" : "Choose Different Topic"}</button>
+        <button class="ghost" onclick="cancelQuest('chooseTopic')">Choose Different Topic</button>
         <button class="ghost" onclick="cancelQuest('chooseLevel')">Choose Different Level</button>
         <button class="primary" onclick="submitQuiz()">Finish Quiz</button>
       </div>
@@ -109,15 +107,6 @@ function quiz() {
 }
 
 function questionView(q, index) {
-  if (q.type === "open_ended") {
-    return `
-      <article class="card">
-        <h3>${index + 1}. ${escapeHtml(q.question)}</h3>
-        <p class="muted">Write at least one complete sentence. This question helps you show your thinking.</p>
-        <textarea class="open-answer" rows="5" oninput="answerOpenQuestion(${index}, this.value)">${escapeHtml(state.answers[index] || "")}</textarea>
-      </article>
-    `;
-  }
   return `
     <article class="card">
       <h3>${index + 1}. ${escapeHtml(q.question)}</h3>
@@ -126,11 +115,6 @@ function questionView(q, index) {
       `).join("")}
     </article>
   `;
-}
-
-function answerOpenQuestion(questionIndex, value) {
-  state.answers[questionIndex] = value;
-  state.attempts[questionIndex] = 1;
 }
 
 function answerQuestion(questionIndex, optionIndex) {
@@ -149,7 +133,6 @@ function showHint() {
 
 async function submitQuiz() {
   const missing = state.passage.questions.some((question, index) => {
-    if (question.type === "open_ended") return !String(state.answers[index] || "").trim();
     return state.answers[index] === null || state.answers[index] === undefined;
   });
   if (missing) {
@@ -196,7 +179,6 @@ async function saveQuizProgress() {
 
 function results() {
   if (!state.results) return go("childDashboard");
-  const isBook = state.questMode === "book";
   setView(`
     <section class="panel">
         <h2>Quiz Complete</h2>
@@ -206,28 +188,41 @@ function results() {
           <div class="stat"><span>Strongest Skill</span><strong>${escapeHtml(state.results.progress.strongestSkill)}</strong></div>
           <div class="stat"><span>Practice Next</span><strong>${escapeHtml(state.results.progress.needsPractice)}</strong></div>
         </div>
-        ${state.results.session.open_responses?.length ? `
-          <h3>Written Answer Grade</h3>
-          ${state.results.session.open_responses.map((item) => `
-            <div class="notice">
-              <strong>${escapeHtml(item.question)}</strong>
-              <p>${escapeHtml(item.response)}</p>
-              <p><strong>${Number(item.grade?.accuracy || 0)}% accuracy - ${Math.round(Number(item.grade?.credit || 0) * 100)}% credit</strong></p>
-              <p>${escapeHtml(item.grade?.feedback || "")}</p>
-            </div>
-          `).join("")}
-        ` : ""}
         <h3>Explanations</h3>
-        ${state.results.explanations.map((item, index) => `
-          <div class="card">
-            <strong>${index + 1}. ${escapeHtml(item.question)}</strong>
-            <p>${escapeHtml(item.explanation)}</p>
-          </div>
-        `).join("")}
+        ${state.results.explanations.map((item, index) => studentQuizResultReview(item, index)).join("")}
         <div class="actions">
-          <button class="primary" onclick="go('${isBook ? "bookChapter" : "chooseLevel"}')">${isBook ? "Quiz Another Chapter" : "Read Another Story"}</button>
+          <button class="primary" onclick="go('chooseLevel')">Read Another Story</button>
           <button class="secondary" onclick="go('childDashboard')">Dashboard</button>
         </div>
     </section>
   `);
+}
+
+function studentQuizResultReview(item, index) {
+  const question = state.passage?.questions?.[index] || {};
+  const options = Array.isArray(question.options) ? question.options : [];
+  const selectedIndex = Number(state.answers[index]);
+  const answerIndex = Number(item.answerIndex);
+  const isCorrect = selectedIndex === answerIndex;
+  return `
+    <div class="quiz-answer-row ${isCorrect ? "correct" : "wrong"}">
+      <div class="quiz-answer-heading">
+        <strong>${index + 1}. ${escapeHtml(item.question)}</strong>
+        <span>${isCorrect ? "Correct" : "Incorrect"}</span>
+      </div>
+      <p><strong>Your answer:</strong> ${escapeHtml(options[selectedIndex] || "No answer")}</p>
+      ${isCorrect ? "" : `<p><strong>Correct answer:</strong> ${escapeHtml(options[answerIndex] || "Answer unavailable")}</p>`}
+      ${options.length ? `
+        <ul class="answer-choice-review">
+          ${options.map((option, optionIndex) => `
+            <li class="${optionIndex === answerIndex ? "correct-choice" : ""} ${optionIndex === selectedIndex ? "selected-choice" : ""}">
+              <span>${escapeHtml(option)}</span>
+              <em>${optionIndex === answerIndex ? "Correct answer" : optionIndex === selectedIndex ? "Your answer" : ""}</em>
+            </li>
+          `).join("")}
+        </ul>
+      ` : ""}
+      <p><strong>Explanation:</strong> ${escapeHtml(item.explanation)}</p>
+    </div>
+  `;
 }

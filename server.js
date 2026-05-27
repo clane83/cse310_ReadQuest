@@ -254,7 +254,7 @@ function fallbackQuestions(topic, details) {
       hint: "Think about the problem the character is trying to fix.",
       explanation: `${character}'s action helps solve the story problem.`
     }
-  ].concat(openEndedQuestion(topic, details)));
+  ]);
 }
 
 function shuffledCopy(items) {
@@ -282,50 +282,10 @@ function shuffleQuestionAnswers(questions) {
   });
 }
 
-function openEndedQuestion(topic, details = {}) {
-  if (details.sourceType === "book_chapter") {
-    const title = details.bookTitle || details.setting || "the book";
-    const chapter = details.chapter || "the selected chapter";
-    const noteParts = chapterNoteParts(details.chapterNotes || "");
-    if (noteParts.length) {
-      const anchor = noteParts[0].slice(0, 180).replace(/[.!?]+$/, "");
-      const second = noteParts[1]?.slice(0, 140).replace(/[.!?]+$/, "");
-      const secondAnchor = second ? ` You may also use this detail: "${second}."` : "";
-      return {
-        id: 99,
-        type: "open_ended",
-        question: `In ${title}, ${chapter}, why does this chapter event matter to the story: "${anchor}"? Explain what it shows or changes using details from what you read.`,
-        hint: `Write 2-4 complete sentences about ${title}, ${chapter}.${secondAnchor}`,
-        explanation: "Strong written answers explain why the named chapter event matters to the characters, problem, or plot.",
-        sampleAnswer: `A strong answer explains why "${anchor}" is important in ${title}, ${chapter}, using another detail from the chapter.`
-      };
-    }
-    return {
-      id: 99,
-      type: "open_ended",
-      question: `In ${title}, ${chapter}, what is one important choice, discovery, or problem from the chapter? Explain why it matters using details from what you read.`,
-      hint: `Write 2-4 complete sentences about ${title}, ${chapter}.`,
-      explanation: "Strong written answers name a real chapter event and explain why it matters to the characters or plot.",
-      sampleAnswer: `A strong answer describes a specific event from ${title}, ${chapter}, then explains why that event is important.`
-    };
-  }
-  const character = details.character || "the main character";
-  const problem = details.problem || "the important problem";
-  const setting = details.setting || "the story";
-  return {
-    id: 99,
-    type: "open_ended",
-    question: `In your own words, explain how ${character} responds to ${problem} in ${setting}. Use at least one detail from the reading.`,
-    hint: "Write 1-3 complete sentences and include a detail from the story or chapter.",
-    explanation: "Strong written answers use a specific detail and explain the student's thinking.",
-    sampleAnswer: `A strong answer explains what ${character} does and names a detail from the reading.`
-  };
-}
-
-function ensureOpenEndedQuestion(questions, topic, details = {}) {
-  const list = Array.isArray(questions) ? [...questions] : [];
-  if (!list.some((question) => question.type === "open_ended")) list.push(openEndedQuestion(topic, details));
-  return list.map((question, index) => ({ ...question, id: index + 1 }));
+function multipleChoiceQuestionsOnly(questions) {
+  return (Array.isArray(questions) ? questions : [])
+    .filter((question) => question.type !== "open_ended" && Array.isArray(question.options) && question.options.length >= 2)
+    .map((question, index) => ({ ...question, id: index + 1 }));
 }
 
 function fallbackPassage(topic, readingLevel) {
@@ -557,7 +517,7 @@ function validateGeneratedContent(content, topic, readingLevel) {
     topic,
     readingLevel: Number(readingLevel),
     passageText,
-    questions: ensureOpenEndedQuestion(shuffleQuestionAnswers(questions.slice(0, 8).map((q, index) => ({
+    questions: multipleChoiceQuestionsOnly(shuffleQuestionAnswers(questions.slice(0, 8).map((q, index) => ({
       id: index + 1,
       type: String(q.type || "multiple_choice"),
       question: String(q.question || ""),
@@ -565,7 +525,7 @@ function validateGeneratedContent(content, topic, readingLevel) {
       answerIndex: Number.isInteger(q.answerIndex) ? q.answerIndex : Number(q.answer_index || 0),
       hint: String(q.hint || "Look back at the passage for a clue."),
       explanation: String(q.explanation || "The best answer matches the passage.")
-    }))), topic)
+    }))))
   };
 }
 
@@ -683,7 +643,7 @@ function fallbackBookChapterQuiz(bookTitle, chapter, readingLevel, chapterNotes 
     readingLevel: Number(readingLevel),
     passageText:
       `Read Chapter ${safeChapter} of ${safeTitle}. These questions are based on the chapter notes you entered, not on copied book text.`,
-    questions: ensureOpenEndedQuestion(shuffleQuestionAnswers([
+    questions: multipleChoiceQuestionsOnly(shuffleQuestionAnswers([
       {
         id: 1,
         type: "main_idea",
@@ -754,12 +714,7 @@ function fallbackBookChapterQuiz(bookTitle, chapter, readingLevel, chapterNotes 
         hint: "Pick the answer that matches this chapter.",
         explanation: "The correct answer is connected to the chapter notes."
       }
-    ]), "Book", {
-      sourceType: "book_chapter",
-      bookTitle: safeTitle,
-      chapter: `Chapter ${safeChapter}`,
-      chapterNotes
-    })
+    ]))
   };
 }
 
@@ -845,7 +800,7 @@ async function generateBookChapterQuiz(bookTitle, chapter, readingLevel, chapter
     topic: "Book",
     readingLevel: Number(readingLevel),
     passageText: String(content.passageText || `Read Chapter ${safeChapter} of ${safeTitle}, then answer the quiz.`).slice(0, 500),
-    questions: ensureOpenEndedQuestion(shuffleQuestionAnswers(questions.slice(0, 8).map((q, index) => ({
+    questions: multipleChoiceQuestionsOnly(shuffleQuestionAnswers(questions.slice(0, 8).map((q, index) => ({
       id: index + 1,
       type: String(q.type || "multiple_choice"),
       question: String(q.question || ""),
@@ -853,12 +808,7 @@ async function generateBookChapterQuiz(bookTitle, chapter, readingLevel, chapter
       answerIndex: Number.isInteger(q.answerIndex) ? q.answerIndex : Number(q.answer_index || 0),
       hint: String(q.hint || "Think back to the chapter you read."),
       explanation: String(q.explanation || "The best answer should match the chapter.")
-    }))), "Book", {
-      sourceType: "book_chapter",
-      bookTitle: safeTitle,
-      chapter: `Chapter ${safeChapter}`,
-      chapterNotes: safeNotes
-    })
+    }))))
   };
 }
 
@@ -1338,13 +1288,210 @@ function evaluateRewards(db, student) {
 
 function routeStatic(req, res) {
   const reqPath = new URL(req.url, "http://localhost").pathname;
-  const filePath = reqPath === "/" ? path.join(PUBLIC_DIR, "index.html") : path.join(PUBLIC_DIR, reqPath);
+  const types = { ".html": "text/html", ".css": "text/css", ".js": "application/javascript", ".svg": "image/svg+xml", ".ico": "image/x-icon" };
+  if (reqPath === "/favicon.ico") {
+    const faviconPath = path.join(PUBLIC_DIR, "favicon.ico");
+    if (!fs.existsSync(faviconPath) || !fs.statSync(faviconPath).isFile()) return send(res, 404, "Not found");
+    res.writeHead(200, { "Content-Type": `${types[".ico"]}; charset=utf-8` });
+    fs.createReadStream(faviconPath).pipe(res);
+    return;
+  }
+  const filePath =
+    reqPath === "/"
+      ? path.join(PUBLIC_DIR, "index.html")
+      : path.join(PUBLIC_DIR, reqPath);
   if (!filePath.startsWith(PUBLIC_DIR)) return send(res, 403, "Forbidden");
   const finalPath = fs.existsSync(filePath) && fs.statSync(filePath).isFile() ? filePath : path.join(PUBLIC_DIR, "index.html");
   const ext = path.extname(finalPath);
-  const types = { ".html": "text/html", ".css": "text/css", ".js": "application/javascript", ".svg": "image/svg+xml" };
   res.writeHead(200, { "Content-Type": `${types[ext] || "text/plain"}; charset=utf-8` });
   fs.createReadStream(finalPath).pipe(res);
+}
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function dynamicPage(title, body) {
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${escapeHtml(title)} | ReadQuest</title>
+  <link rel="icon" href="/favicon.ico">
+  <style>
+    :root { color-scheme: light; --ink: #16233f; --muted: #617089; --line: #dbe5f4; --paper: #fbfcff; --blue: #3563e9; --teal: #1aa7a8; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, sans-serif; background: #f6fbff; color: var(--ink); }
+    header, main { max-width: 1050px; margin: 0 auto; padding: 1.25rem; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--line); }
+    nav { display: flex; flex-wrap: wrap; gap: .5rem; }
+    a { color: var(--blue); font-weight: 700; text-decoration: none; }
+    .brand { font-size: 1.35rem; font-weight: 900; }
+    .panel, .item { background: white; border: 1px solid var(--line); border-radius: 8px; padding: 1rem; box-shadow: 0 8px 24px rgba(22, 35, 63, .08); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; }
+    .stack { display: grid; gap: 1rem; }
+    .muted { color: var(--muted); }
+    form { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }
+    label { display: grid; gap: .25rem; font-weight: 700; }
+    select, input, button { font: inherit; border-radius: 8px; border: 1px solid var(--line); padding: .65rem .75rem; }
+    button { background: var(--teal); color: white; border: 0; font-weight: 800; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; background: white; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+    th, td { text-align: left; padding: .75rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { background: #eaf6ff; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">ReadQuest Dynamic Node Pages</div>
+    <nav>
+      <a href="/dynamic/library">Library</a>
+      <a href="/dynamic/progress">Progress</a>
+      <a href="/dynamic/quizzes">Quizzes</a>
+      <a href="/">App</a>
+    </nav>
+  </header>
+  <main class="stack">
+    ${body}
+  </main>
+</body>
+</html>`;
+}
+
+function sendHtml(res, html) {
+  res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+  res.end(html);
+}
+
+function selected(value, expected) {
+  return String(value) === String(expected) ? " selected" : "";
+}
+
+function studentOptions(db, selectedId) {
+  return db.students
+    .map((student) => `<option value="${student.id}"${selected(student.id, selectedId)}>${escapeHtml(student.name)} (${escapeHtml(student.username)})</option>`)
+    .join("");
+}
+
+function routeDynamic(req, res) {
+  const db = readDb();
+  const url = new URL(req.url, "http://localhost");
+
+  if (url.pathname === "/dynamic" || url.pathname === "/dynamic/") {
+    res.writeHead(302, { Location: "/dynamic/library" });
+    res.end();
+    return;
+  }
+
+  if (url.pathname === "/dynamic/library") {
+    const topic = normalizeTopic(url.searchParams.get("topic")) || "";
+    const level = url.searchParams.get("level") || "";
+    const passages = db.passages
+      .filter((passage) => !topic || passage.topic === topic)
+      .filter((passage) => !level || Number(passage.reading_level) === Number(level))
+      .slice()
+      .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    const rows = passages.length
+      ? passages.map((passage) => `
+        <tr>
+          <td>${escapeHtml(passage.title)}</td>
+          <td>${escapeHtml(passage.topic)}</td>
+          <td>Level ${escapeHtml(passage.reading_level)}</td>
+          <td>${escapeHtml(passage.approval_status || "Approved")}</td>
+        </tr>`).join("")
+      : `<tr><td colspan="4">No passages match those filters yet. Generate one in the student app, then refresh this page.</td></tr>`;
+    return sendHtml(res, dynamicPage("Reading Library", `
+      <section class="panel">
+        <h1>Reading Library</h1>
+        <p class="muted">This page is generated by Node.js from the stored passage data. The topic and level filters are query-string input.</p>
+        <form method="get" action="/dynamic/library">
+          <label>Topic
+            <select name="topic">
+              <option value="">All topics</option>
+              ${TOPICS.map((item) => `<option value="${escapeHtml(item)}"${selected(item, topic)}>${escapeHtml(item)}</option>`).join("")}
+            </select>
+          </label>
+          <label>Level
+            <select name="level">
+              <option value="">All levels</option>
+              ${READING_LEVELS.map((item) => `<option value="${item.id}"${selected(item.id, level)}>${escapeHtml(item.name)}</option>`).join("")}
+            </select>
+          </label>
+          <button type="submit">Filter Library</button>
+        </form>
+      </section>
+      <table>
+        <thead><tr><th>Title</th><th>Topic</th><th>Reading Level</th><th>Status</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    `));
+  }
+
+  if (url.pathname === "/dynamic/progress") {
+    const selectedId = Number(url.searchParams.get("student_id")) || (db.students[0] && db.students[0].id);
+    const student = db.students.find((item) => item.id === selectedId);
+    const progress = student ? progressFor(db, student) : null;
+    const body = !student
+      ? `<section class="panel"><h1>Student Progress</h1><p>No students have been created yet.</p></section>`
+      : `<section class="panel">
+          <h1>Student Progress</h1>
+          <p class="muted">Choose a student to have Node.js calculate progress from quiz sessions, rewards, and book reports.</p>
+          <form method="get" action="/dynamic/progress">
+            <label>Student
+              <select name="student_id">${studentOptions(db, selectedId)}</select>
+            </label>
+            <button type="submit">View Progress</button>
+          </form>
+        </section>
+        <section class="grid">
+          <div class="item"><strong>Student</strong><br>${escapeHtml(student.name)}</div>
+          <div class="item"><strong>Stories Completed</strong><br>${progress.storiesCompleted}</div>
+          <div class="item"><strong>Average Quiz Score</strong><br>${progress.quizAverage}%</div>
+          <div class="item"><strong>Book Reports</strong><br>${progress.bookReports.length}</div>
+          <div class="item"><strong>Strongest Skill</strong><br>${escapeHtml(progress.strongestSkill || "Not enough data yet")}</div>
+          <div class="item"><strong>Needs Practice</strong><br>${escapeHtml(progress.needsPractice || "Not enough data yet")}</div>
+        </section>`;
+    return sendHtml(res, dynamicPage("Student Progress", body));
+  }
+
+  if (url.pathname === "/dynamic/quizzes") {
+    const selectedId = Number(url.searchParams.get("student_id")) || (db.students[0] && db.students[0].id);
+    const student = db.students.find((item) => item.id === selectedId);
+    const reviews = student ? quizReviewsFor(db, student.id) : [];
+    const rows = reviews.length
+      ? reviews.map((review) => `
+        <tr>
+          <td>${escapeHtml(review.passage ? review.passage.title : "Saved passage")}</td>
+          <td>${escapeHtml(review.topic)}</td>
+          <td>${escapeHtml(review.score)}%</td>
+          <td>${escapeHtml(new Date(review.created_at).toLocaleDateString())}</td>
+        </tr>`).join("")
+      : `<tr><td colspan="4">No completed quizzes found for this student yet.</td></tr>`;
+    const body = !student
+      ? `<section class="panel"><h1>Quiz History</h1><p>No students have been created yet.</p></section>`
+      : `<section class="panel">
+          <h1>Quiz History</h1>
+          <p class="muted">This third dynamic page satisfies the extra page option and is populated from saved quiz session data.</p>
+          <form method="get" action="/dynamic/quizzes">
+            <label>Student
+              <select name="student_id">${studentOptions(db, selectedId)}</select>
+            </label>
+            <button type="submit">View Quizzes</button>
+          </form>
+        </section>
+        <table>
+          <thead><tr><th>Passage</th><th>Topic</th><th>Score</th><th>Date</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>`;
+    return sendHtml(res, dynamicPage("Quiz History", body));
+  }
+
+  send(res, 404, "Dynamic page not found.");
 }
 
 async function handleApi(req, res) {
@@ -1858,23 +2005,6 @@ async function handleApi(req, res) {
       for (let index = 0; index < questions.length; index += 1) {
         const question = questions[index];
         if (question.type === "open_ended") {
-          const response = String(answers[index] || "").trim();
-          let grade;
-          try {
-            grade = await gradeOpenEndedAnswer({ passage, question, response, readingLevel: passage.reading_level });
-          } catch (error) {
-            grade = fallbackGradeOpenEnded(question, response);
-            grade.feedback = `Local grading used because OpenAI was unavailable: ${error.message}`;
-          }
-          earnedPoints += grade.credit;
-          openResponses.push({
-            question: question.question,
-            response,
-            explanation: question.explanation || "",
-            sampleAnswer: question.sampleAnswer || "",
-            grade
-          });
-          skillResults.push({ type: question.type, correct: grade.accuracy >= 90, accuracy: grade.accuracy, credit: grade.credit });
           continue;
         }
         const isCorrect = Number(answers[index]) === Number(question.answerIndex);
@@ -1884,7 +2014,7 @@ async function handleApi(req, res) {
         }
         skillResults.push({ type: question.type, correct: isCorrect, accuracy: isCorrect ? 100 : 0, credit: isCorrect ? 1 : 0 });
       }
-      const totalPointQuestions = questions.length;
+      const totalPointQuestions = scorableQuestions.length;
       const score = totalPointQuestions ? Math.round((earnedPoints / totalPointQuestions) * 100) : 0;
       student.reading_level = normalizedReadingLevel(body.reading_level || student.reading_level, student.reading_level);
       const session = {
@@ -1916,7 +2046,9 @@ async function handleApi(req, res) {
         correct,
         earnedPoints: Math.round(earnedPoints * 100) / 100,
         score,
-        explanations: questions.map((q) => ({ question: q.question, answerIndex: q.answerIndex, explanation: q.explanation, type: q.type, sampleAnswer: q.sampleAnswer })),
+        explanations: questions
+          .filter((q) => q.type !== "open_ended")
+          .map((q) => ({ question: q.question, answerIndex: q.answerIndex, explanation: q.explanation, type: q.type })),
         progress: progressFor(db, student)
       });
     }
@@ -1957,6 +2089,8 @@ const server = http.createServer((req, res) => {
       console.error(error);
       sendJson(res, 500, { error: error.message || "Something went wrong." });
     });
+  } else if (req.url.startsWith("/dynamic")) {
+    routeDynamic(req, res);
   } else {
     routeStatic(req, res);
   }

@@ -23,7 +23,6 @@ async function childDashboard() {
           </div>
           <div class="actions">
             <button class="primary" onclick="startParentLevelReading()">Start Reading</button>
-            <button class="secondary" onclick="go('bookChapter')">Quiz on a Book Chapter</button>
             <button class="secondary" onclick="go('bookReport')">Write Book Report</button>
             <button class="secondary" onclick="go('bookReport')">Saved Book Reports</button>
             <button class="secondary" onclick="placementQuiz()">Placement Quiz</button>
@@ -67,15 +66,26 @@ async function placementQuiz() {
 }
 
 async function startParentLevelReading() {
-  const data = await loadChildDashboard();
-  state.selectedLevel = Number(data.progress.student.reading_level || 2);
-  go("chooseTopic");
+  go("chooseLevel");
 }
 
 async function chooseLevel() {
   const data = await loadChildDashboard();
   state.selectedLevel = Number(data.progress.student.reading_level || 2);
-  go("chooseTopic");
+  setView(`
+    <section class="panel">
+      <h2>Choose Reading Level</h2>
+      <p class="muted">Pick the reading level for this story. Your current level is Level ${state.selectedLevel}.</p>
+      <label class="field">Reading level
+        <select id="storyReadingLevel">${readingLevelOptions(state.selectedLevel)}</select>
+      </label>
+      <div class="actions">
+        <button class="primary" onclick="selectLevel(Number(document.querySelector('#storyReadingLevel').value))">Continue</button>
+        <button class="ghost" onclick="go('childDashboard')">Back to Dashboard</button>
+      </div>
+      <p id="formError" class="error"></p>
+    </section>
+  `);
 }
 
 function selectLevel(level) {
@@ -122,57 +132,13 @@ async function startReading(topic) {
   }
 }
 
-function bookChapter() {
-  const level = state.dashboard?.progress?.student?.reading_level || state.me?.user?.reading_level || 2;
-  setView(`
-    <form class="form" onsubmit="startBookChapter(event)">
-      <h2>Book Chapter Quiz</h2>
-      <p class="muted">Read your own book, choose the chapter, then ReadQuest will create a quiz about that chapter. Add notes so the quiz can stay accurate.</p>
-      <label class="field">Book title<input id="bookTitle" placeholder="Charlotte's Web" /></label>
-      <label class="field">Chapter<input id="bookChapterValue" placeholder="5 or The Miracle" /></label>
-      <label class="field">Chapter notes or key events
-        <textarea id="chapterNotes" rows="5" placeholder="Example: Omri discovers..., Patrick notices..., the cupboard..."></textarea>
-      </label>
-      <p class="notice">Reading level: Level ${Number(level)}. Your parent can change this from the parent portal.</p>
-      <button class="primary" type="submit">Create Chapter Quiz</button>
-      <p id="formError" class="error"></p>
-    </form>
-  `);
-}
-
-async function startBookChapter(event) {
-  event.preventDefault();
-  const error = document.querySelector("#formError");
-  error.textContent = "Creating your chapter quiz...";
-  state.questMode = "book";
-  state.currentAttemptId = null;
-  state.selectedLevel = Number(state.dashboard?.progress?.student?.reading_level || state.me?.user?.reading_level || 2);
-  try {
-    state.passage = await api("/api/child/book-chapter", {
-      method: "POST",
-      body: {
-        book_title: value("bookTitle"),
-        chapter: value("bookChapterValue"),
-        chapter_notes: value("chapterNotes"),
-        reading_level: state.selectedLevel
-      }
-    });
-    state.answers = Array(state.passage.questions.length).fill(null);
-    state.attempts = Array(state.passage.questions.length).fill(0);
-    state.results = null;
-    go("readingPassage");
-  } catch (err) {
-    error.textContent = err.message;
-  }
-}
-
 async function resumeQuiz(id) {
   const data = await api(`/api/child/quiz-attempts/${id}`);
   state.currentAttemptId = data.attempt.id;
   state.passage = data.passage;
   state.selectedLevel = data.attempt.reading_level || data.passage.readingLevel || 2;
   state.selectedTopic = data.passage.topic || "Reading";
-  state.questMode = data.passage.topic === "Book" ? "book" : "topic";
+  state.questMode = "topic";
   state.answers = Array(data.passage.questions.length).fill(null);
   (data.attempt.answers || []).forEach((answer, index) => {
     state.answers[index] = answer;

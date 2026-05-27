@@ -128,12 +128,9 @@ function topbar() {
       ? [
         ["Child Dashboard", "childDashboard"],
         ["Read", "chooseLevel"],
-        ["Book Quiz", "bookChapter"],
         ["Book Report", "bookReport"]
       ]
-      : role === "admin"
-        ? [["Admin Dashboard", "adminDashboard"]]
-        : [
+      : [
           ["Parent Login", "parentLogin"],
           ["Child Login", "childLogin"],
           ["Parent Signup", "parentSignup"]
@@ -146,7 +143,7 @@ function topbar() {
       </button>
       <nav class="nav">
         ${nav.map(([label, route]) => `<button onclick="go('${route}')">${label}</button>`).join("")}
-        ${role ? `<button onclick="logout()">Log out</button>` : `<button onclick="go('adminLogin')">Admin</button>`}
+        ${role ? `<button onclick="logout()">Log out</button>` : ""}
       </nav>
     </header>
   `;
@@ -157,15 +154,26 @@ function renderTopbar() {
   if (existing) existing.outerHTML = topbar();
 }
 
+function badges() {
+  setView(`
+    <section class="panel">
+      <h2>Badges</h2>
+      <p class="muted">Badges are not available yet. Complete reading quizzes to build progress on your dashboard.</p>
+      <div class="actions">
+        <button class="primary" onclick="go('childDashboard')">Back to Dashboard</button>
+      </div>
+    </section>
+  `);
+}
+
 async function boot() {
   state.me = await api("/api/me");
   renderTopbar();
   const requestedRoute = document.body.dataset.route;
-  const publicRoutes = new Set(["home", "parentSignup", "parentLogin", "childLogin", "adminLogin"]);
+  const publicRoutes = new Set(["home", "parentSignup", "parentLogin", "childLogin"]);
   if (requestedRoute && (state.me.role || publicRoutes.has(requestedRoute))) return go(requestedRoute);
   if (state.me.role === "parent") return go("parentDashboard");
   if (state.me.role === "child") return go("childDashboard");
-  if (state.me.role === "admin") return go("adminDashboard");
   go("home");
 }
 
@@ -175,18 +183,13 @@ function go(route) {
     parentSignup: "/parent-signup.html",
     parentLogin: "/parent-login.html",
     childLogin: "/child-login.html",
-    adminLogin: "/admin-login.html",
     parentDashboard: "/parent-dashboard.html",
     createChild: "/create-child.html",
     progressReport: "/parent-progress-report.html",
-    parentRewards: "/parent-rewards.html",
     childDashboard: "/child-dashboard.html",
     chooseLevel: "/choose-reading-level.html",
-    bookChapter: "/book-chapter.html",
     bookReport: "/book-report.html",
-    badges: "/badges.html",
-    childRewards: "/rewards.html",
-    adminDashboard: "/admin-dashboard.html"
+    badges: "/badges.html"
   };
   if (pageRoutes[route] && document.body.dataset.route !== route) {
     window.location.href = pageRoutes[route];
@@ -197,25 +200,20 @@ function go(route) {
     parentSignup,
     parentLogin,
     childLogin,
-    adminLogin,
     parentDashboard,
     parentBookReports,
     createChild,
     updatePassword,
     progressReport,
-    parentRewards,
     childDashboard,
     chooseLevel,
     chooseTopic,
-    bookChapter,
     bookReport,
     createBookReport,
     readingPassage,
     quiz,
     results,
-    badges,
-    childRewards,
-    adminDashboard
+    badges
   };
   routes[route]();
 }
